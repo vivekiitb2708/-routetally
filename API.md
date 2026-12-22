@@ -1,4 +1,4 @@
-# RouteTally local API · v0.2
+# RouteTally local API · v0.3
 
 Run `python service.py` with Python 3.10 or newer. Visit [the playground](http://127.0.0.1:8000) or use the HTTP endpoints below. No runtime dependencies. This is a single-user development service. Keep it on loopback and do not proxy it to the internet.
 

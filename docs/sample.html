@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RouteTally | Paired evaluation</title>
+<style>body{max-width:1060px;margin:6% auto;padding:20px;font:16px/1.6 system-ui;color:#173337}
+small{color:#007454;font-weight:bold}div{overflow:auto}table{width:100%;border-collapse:collapse}
+th,td{text-align:right;padding:12px;border-bottom:1px solid #b7cdca;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{background:#daf5eb}</style>
+<small>ROUTETALLY / SYNTHETIC CAPTURE</small><h1>Cost per accepted answer</h1>
+<p>USD per million tokens, input / output · economy 0.2 / 0.6 · premium 2 / 8</p>
+<p>Full capture · 36 attempts · USD 0.0009150 known · 1 unpriced.
+The policy rows below are alternative replays. Do not add them together.</p>
+<div><table><thead><tr><th>policy</th><th>tasks</th><th>passes</th><th>calls</th><th>unknown calls</th><th>known usd</th><th>usd per pass</th><th>mean ms</th></tr></thead><tbody><tr><td>adaptive</td><td>18</td><td>17</td><td>22</td><td>1</td><td>0.0005354</td><td>—</td><td>—</td></tr><tr><td>economy</td><td>18</td><td>10</td><td>18</td><td>1</td><td>0.0000730</td><td>—</td><td>—</td></tr><tr><td>premium</td><td>18</td><td>17</td><td>18</td><td>0</td><td>0.000842</td><td>0.0000495294</td><td>—</td></tr><tr><td>cascade</td><td>18</td><td>17</td><td>26</td><td>1</td><td>0.0004550</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>Known USD excludes attempts with missing usage. A dash indicates incomplete data or zero passes.
+Rates estimate spend. They do not establish billed charges.</p>
+<p>Each policy reuses the same paired outcomes. Mean latency sums the selected calls per task.
+The synthetic example uses invented counts and prices.</p></html>

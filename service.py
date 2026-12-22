@@ -18,7 +18,7 @@ PROVIDERS = {
     "economy": ("api.groq.com", "/openai/v1/chat/completions", "GROQ"),
     "premium": ("api.openai.com", "/v1/chat/completions", "OPENAI"),
 }
-ASSETS = {"": "index.html", "index.html": "index.html", "lab.html": "lab.html",
+ASSETS = {"sample.html": "sample.html", "": "index.html", "index.html": "index.html", "lab.html": "lab.html",
           "results.js": "results.js", "app.js": "app.js", "style.css": "style.css"}
 
 

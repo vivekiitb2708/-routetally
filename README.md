@@ -1,13 +1,22 @@
 # RouteTally
 
 [![Verify](https://github.com/vivekiitb2708/-routetally/actions/workflows/check.yml/badge.svg)](https://github.com/vivekiitb2708/-routetally/actions/workflows/check.yml)
-**Python 3.10+ · Apache 2.0 · v0.2**
+**Python 3.10+ · Apache 2.0 · v0.3**
 
 Which routing policy costs the least **per successful task** at your required pass rate?
 
 RouteTally compares two model tiers under a fixed spending limit. Inspect the cost of failed answers, timeouts and retries alongside successful calls. The included replay runs offline with scripted responses and illustrative fees.
 
 [API guide](API.md) · [Budget report](sweep.csv) · [Routing engine](routetally.py) · [Replay cases](cases.csv) · [Dashboard source](docs/index.html) · [Test runs](../../actions)
+
+## Paired model experiments
+
+Run `python experiment.py --out runs/demo` and open `runs/demo/report.html`. The default simulation needs no credentials. [Experiment guide](EXPERIMENTS.md) · [Sample CSV](example.csv) · [HTML report source](docs/sample.html)
+
+One capture records both tiers for each task. Replay all four policies against the same outcomes and change token prices offline. The report distinguishes capture spend from projected policy spend. Missing usage suppresses the affected cost-per-pass estimate.
+
+The token experiment uses a separate accounting method from the fixed-fee playground below.
+
 
 ## Run the lab
 
