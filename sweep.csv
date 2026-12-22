@@ -1,0 +1,13 @@
+budget_micro_usd,policy,tasks,passes,calls,tasks_with_skips,total_micro_usd,usd_per_1000_passes
+500,adaptive,18,8,12,10,6000,0.7500
+500,economy,18,10,18,0,9000,0.9000
+500,premium,18,0,0,18,0,
+500,cascade,18,10,18,8,9000,0.9000
+3000,adaptive,18,14,18,4,24000,1.7143
+3000,economy,18,10,18,0,9000,0.9000
+3000,premium,18,17,18,0,54000,3.1765
+3000,cascade,18,10,18,8,9000,0.9000
+3500,adaptive,18,17,22,0,36000,2.1176
+3500,economy,18,10,18,0,9000,0.9000
+3500,premium,18,17,18,0,54000,3.1765
+3500,cascade,18,17,26,0,33000,1.9412

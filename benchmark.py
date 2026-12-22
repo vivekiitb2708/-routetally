@@ -29,7 +29,7 @@ def replay():
         for row in rows:
             prompt = row["prompt"]
             result = router.route(prompt, row["expected"].__eq__, policy=policy)
-            tasks.append(dict(prompt=prompt, score=complexity(prompt), cost=result.cost,
+            tasks.append(dict(prompt=prompt, expected=row["expected"], score=complexity(prompt), cost=result.cost,
                               passed=result.answer is not None, trace=result.trace))
         total = sum(t["cost"] for t in tasks)
         passed = sum(t["passed"] for t in tasks)

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RouteTally · Routing lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1060px,90%);background:#101519;color:#eef2f4;font:16px/1.5 system-ui}header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:24px 0;border-bottom:1px solid #364248}b{font-size:21px;letter-spacing:-1px}a,small,output,.pass{color:#90edc0}a{text-underline-offset:5px}small,output{font:14px monospace}main{padding:48px 0}h1{font-size:clamp(36px,5vw,62px);line-height:1.1;letter-spacing:-.05em;margin:14px 0}p,footer{color:#acb9c2}section{margin:30px 0;align-items:stretch;flex-wrap:wrap}article{background:#192227;border:1px solid #334147;border-radius:16px;padding:24px;flex:1;min-width:min(340px,100%)}article:first-child{flex:2}input{width:100%;accent-color:#8aeaba;margin:24px 0}strong{font-size:36px;display:block;letter-spacing:-1px}button,select{font:inherit;color:inherit;background:#243138;border:1px solid #475860;border-radius:8px;padding:8px;cursor:pointer}button{display:grid;grid-template-columns:90px 1fr 80px;align-items:center;gap:10px;width:100%;text-align:left;margin-top:12px;background:transparent;border-color:transparent}button[aria-pressed=true]{border-color:#90edc0}button:hover{background:#253239}i{display:block;background:#84dbc2;height:14px;border-radius:3px}button:disabled{opacity:.5;cursor:default}button span{text-align:right;font:14px monospace}h2{font-size:20px;margin:0}.fail{color:#ffc58e}td,th{border-bottom:1px solid #354249;text-align:left;padding:14px 6px}table{width:100%;border-collapse:collapse;font-size:14px}footer{margin:26px 0;font-size:14px} @media(max-width:600px){article{padding:14px}button{grid-template-columns:78px 1fr 72px;font-size:14px}td,th{padding:10px 3px;font-size:12px;overflow-wrap:anywhere}table{table-layout:fixed}th:first-child{width:40%}th:nth-child(2){width:32%}}
+</style></head>
+<body><header><a href="index.html">← RouteTally</a><a href="https://github.com/vivekiitb2708/-routetally">GitHub ↗</a></header>
+<main><small>ROUTING LAB &nbsp; / &nbsp; SYNTHETIC REPLAY</small>
+<h1>What does a correct answer cost?</h1>
+<p>Compare four policies on 18 scripted tasks. Every paid attempt counts, including timeouts and rejected answers.</p>
+<section><article><h2>Cost per 1,000 passes</h2><p>Select a policy to inspect its decisions. Dimmed policies miss your target.</p><div id="bars"></div></article>
+<article><div class="row"><label for="goal">Minimum pass rate</label><output id="value"></output></div>
+<input type="range" id="goal" min="0" max="100" value="90">
+<small>LOWEST ELIGIBLE COST</small><strong id="winner"></strong><p id="detail" aria-live="polite"></p></article></section>
+<div class="row"><h2 id="title"></h2><select id="filter" aria-label="Filter tasks"><option>All tasks</option><option>Retries</option><option>Failures</option></select></div>
+<table><thead><tr><th>Prompt</th><th>Attempt history</th><th>USD</th><th>Result</th></tr></thead><tbody id="tasks"></tbody></table>
+<footer>Illustrative fees of $0.0005 for Economy and $0.003 for Premium. Exact-match scoring with a known answer key. Cache disabled. Costs are scaled from this sample. No live provider measurements.</footer></main>
+<script src="results.js"></script><script>
+const el=id=>document.getElementById(id), entries=Object.entries(results)
+const rate=r=>100*r.passed/r.tasks.length, nameOf=k=>k[0].toUpperCase()+k.slice(1)
+let selected='adaptive'
+function render(){
+ const target=+el('goal').value
+ el('value').textContent=target+'%'
+ const best=entries.filter(([,r])=>r.passed&&rate(r)>=target).sort((a,b)=>a[1].per_pass-b[1].per_pass)[0]
+ el('winner').textContent=best?nameOf(best[0]):'None'
+ el('detail').textContent=best?best[1].passed+' of 18 passed · $'+(best[1].per_pass/1000).toFixed(2)+' per 1,000 passes':'No policy meets this pass rate.'
+ el('bars').replaceChildren()
+ for(const [k,r] of entries){
+ const b=document.createElement('button'), bar=document.createElement('i'), label=document.createElement('span')
+ b.textContent=nameOf(k)
+ bar.style.width=100*r.per_pass/Math.max(...entries.map(e=>e[1].per_pass))+'%'
+ label.textContent='$'+(r.per_pass/1000).toFixed(2)+' · '+rate(r).toFixed(0)+'%'
+ b.append(bar,label)
+ b.setAttribute('aria-pressed',selected===k)
+ if(rate(r)<target)b.style.opacity='.6'
+ b.onclick=()=>{selected=k;render();el('bars').querySelector('[aria-pressed=true]').focus()}
+ el('bars').append(b)
+ }
+ const r=results[selected],filter=el('filter').value
+ el('title').textContent=nameOf(selected)+' · '+r.passed+'/'+r.tasks.length+' passed'
+ const body=el('tasks')
+ body.replaceChildren()
+ for(const t of r.tasks){
+ if(filter==='Failures'&&t.passed||filter==='Retries'&&t.trace.length<2)continue
+ const row=body.insertRow()
+ for(const v of [t.prompt,t.trace.join(' → '),(t.cost/1e6).toFixed(4),t.passed?'Pass':'Fail'])row.insertCell().textContent=v
+ row.lastChild.className=t.passed?'pass':'fail'
+ }
+ if(!body.rows.length)body.insertRow().insertCell().textContent='No matching tasks'
+}
+el('goal').oninput=render
+el('filter').onchange=render
+render()
+</script></body></html>

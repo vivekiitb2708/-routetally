@@ -7,6 +7,11 @@ with sync_playwright() as p:
     for width in [375, 1280]:
         page = browser.new_page(viewport=dict(width=width, height=900))
         page.goto(url)
+        assert page.evaluate("document.documentElement.scrollWidth") <= width
+        page.select_option("#limit", "500")
+        page.click("#run")
+        assert "Over budget" in page.inner_text("#steps")
+        page.click("nav a:first-child")
         assert page.inner_text("#winner") == "Cascade"
         assert page.evaluate("document.documentElement.scrollWidth") <= width
         page.locator("button").last.click()
