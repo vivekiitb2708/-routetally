@@ -1,0 +1,19 @@
+prompt,expected,economy,premium
+Return the currency code for India,INR,INR,INR
+Uppercase the word invoice,INVOICE,INVOICE,INVOICE
+What is 14 plus 8?,22,22,22
+Return the domain of help@example.org,example.org,example.org,example.org
+Extract the order number from Order 918,918,918,918
+Classify refund request as billing or shipping,billing,billing,billing
+Convert 2 kg to grams as digits,2000,2000,2000
+Return the last digit of 371,1,1,1
+Count distinct letters in banana,3,6,3
+Return 15 percent of 80,12,10,12
+Return the first month in English,January,!timeout,January
+Count the letter r in strawberry,3,2,2
+Compare 9.11 and 9.9 then return the larger decimal,9.9,9.11,9.9
+Double 17 then subtract 8 then halve the result,13,17,13
+Return HOLD unless stock exceeds 10 then return GO for stock 10,HOLD,GO,HOLD
+Compare 2 hours with 90 minutes then give the difference in minutes,30,30,30
+Infer the next square after 1 4 9 then add 2,18,16,18
+Compare 5 dozen and 58 units then give the larger count,60,60,60

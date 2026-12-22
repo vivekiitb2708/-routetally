@@ -1,0 +1,17 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+url = (Path(__file__).resolve().parents[1] / "docs/index.html").as_uri()
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    for width in [375, 1280]:
+        page = browser.new_page(viewport=dict(width=width, height=900))
+        page.goto(url)
+        assert page.inner_text("#winner") == "Cascade"
+        assert page.evaluate("document.documentElement.scrollWidth") <= width
+        page.locator("button").last.click()
+        page.select_option("select", label="Retries")
+        assert page.locator("tbody tr").count() == 8
+        page.fill("input", "100")
+        assert page.inner_text("#winner") == "None"
+    browser.close()
