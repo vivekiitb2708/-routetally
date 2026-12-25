@@ -1,14 +1,14 @@
-# Task and setup files
+# Task, setup and reply files
 
-**Experimental.** These formats may change until teams outside the project have tried them. A command checks the files. Running them needs a few lines of Python for now ([see below](#run-a-setup)).
+**Experimental.** These formats may change until teams outside the project have tried them. `python check.py FOLDER` gives a verdict from a folder holding `tasks.jsonl`, `setup.json` and `replies.jsonl`. This page explains each file.
 
 ```sh
 python formats.py --tasks examples/tasks.jsonl --setup examples/setup.json
 ```
 
-The command reads files only and never calls a model. It lists up to 20 problems for each file, each with its line. Exit codes: 0 valid, 2 invalid.
+This second command only checks that files are valid. It reads files only and never calls a model. It lists up to 20 problems for each file, each with its line. Exit codes: 0 valid, 2 invalid.
 
-## Rules for both files
+## Rules for every file
 
 - `schema` is required and must be 1.
 - Unknown fields are errors, so a typo cannot be ignored silently.
@@ -70,7 +70,31 @@ Labels ignore capitals and spaces at each end. A number must stand alone: `5 kg`
 
 A check cannot contain `expected`. In production it would not know the right answer, so it may not know it here.
 
-## Run a setup
+## Replies
+
+The answers your models already gave. JSON Lines, UTF-8, with `{"schema": 1}` on the first line. Then one reply per line:
+
+```json
+{"id": "t-001", "model": "cheap", "text": "billing", "input_tokens": 60, "output_tokens": 3}
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | The task it answers |
+| `model` | yes | The model's name in the setup file, not the provider's name |
+| `text` | yes, unless it failed | The full reply. An empty reply is `""` |
+| `input_tokens`, `output_tokens` | no | Leave out if unknown. The cost is then unknown too |
+| `truncated` | no | `true` if the reply was cut off |
+| `failed` | no | `true` if the provider gave no reply |
+| `attempt` | no | 2 or more if one setup asks the same model again. Default 1 |
+
+CSV works too, with columns `schema,id,model,text` and optionally `input_tokens,output_tokens`. For CSV, use `--replies replies.csv`, and `--tasks tasks.csv` for tasks.
+
+**Logs from a live fallback are not enough on their own.** There, the strong model was asked only when the cheap reply was rejected. Those logs cannot show how it would have done on the rest. The tool then gives no verdict and says what is missing. Add `--missing need.jsonl` to save the list. Deleting the affected tasks instead would leave an unfair sample.
+
+Exit codes for `check.py`: 0 safe, 1 not safe, 2 invalid or missing input, 3 not enough evidence. Add `--json report.json` to save the figures. That file holds task ids and group names, but no task or reply text.
+
+## Run a setup from Python
 
 `python engine.py` runs the example files with scripted replies. To use your own, write one function that returns a `Reply`:
 

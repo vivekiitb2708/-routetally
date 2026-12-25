@@ -232,8 +232,9 @@ def explain(v: Verdict, file: SetupFile) -> str:
             lines.append("  At the rates seen here, more tasks are unlikely to make this safe.")
         elif v.total_needed > v.tasks:
             more = v.total_needed - v.tasks
-            lines.append(f"  Rough guide: about {_about(more)} more tasks would have been needed, "
-                         f"{_about(v.total_needed)} in total.")
+            lines.append(f"  Rough guide: about {_about(more)} more tasks would have been needed"
+                         + (f", {_about(v.total_needed)} in total."
+                            if _about(more) != _about(v.total_needed) else "."))
             lines.append("  You planned one look, so do not add tasks to this result. Run a new test "
                          "with fresh tasks." if file.looks == 1 else
                          "  If this was your first look, you may add fresh tasks once and look again.")

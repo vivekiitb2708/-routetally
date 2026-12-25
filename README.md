@@ -16,7 +16,28 @@ The weak check looks better on passes and cheaper per correct answer, yet it let
 
 **Synthetic example:** scripted answers and illustrative fees, not measurements of real models. Reproduce it with `python scoring.py`.
 
-**Status:** an early prototype. The replay and experiments run the 18 bundled tasks only. You can write and check files of your own tasks and setups ([experimental format guide](FORMATS.md)), run them from Python with your own function, and get a verdict of safe, not safe or not enough evidence. A command that runs them is not available yet.
+## Try it on answers you already have
+
+```sh
+python make_demo.py runs/samples
+python check.py runs/samples/good
+```
+
+The first command writes three synthetic sample projects. The second gives this verdict, shortened here:
+
+```text
+VERDICT: SAFE
+  Right answers: 286 of 300, against 285 now.
+  Difference is plausibly -1.9 to +2.7 points. The limit is -3.
+  Cost: cheaper (-63.0%).
+
+Checks in cheap then strong (SYNTHETIC):
+  Step 1, cheap, label_set: accepted 204, of which 4 were wrong. Rejected 96, of which 0 were right.
+```
+
+Try `runs/samples/bad` and `runs/samples/undersized` too. To use your own data, put `tasks.jsonl`, `setup.json` and `replies.jsonl` in a folder ([format guide](FORMATS.md)). Nothing is sent anywhere and no model is called. **Experimental:** the file formats may still change.
+
+**Status:** an early prototype. It does not call your models for you, so you bring the replies. The older replay and experiments below run 18 bundled tasks only.
 
 [API guide](API.md) · [Budget report](sweep.csv) · [Routing engine](routetally.py) · [Replay cases](cases.csv) · [Dashboard source](docs/index.html) · [Test runs](../../actions) · [File formats](FORMATS.md) · [Changelog](CHANGELOG.md)
 

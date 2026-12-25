@@ -1,4 +1,4 @@
-"""Load and validate task and setup files. EXPERIMENTAL: the formats may change.
+"""Load and validate task, setup and reply files. EXPERIMENTAL: the formats may change.
 
 Reading a file never makes a network call. Every problem is reported with its line.
 """
@@ -17,7 +17,6 @@ from urllib.parse import urlsplit
 
 SCHEMA = 1
 MAX_STEPS = 4
-CSV_COLUMNS = ("schema", "id", "input", "expected", "group")
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 
 # type: (required fields, optional fields). A grade knows the right answer.
@@ -309,7 +308,8 @@ def load_tasks(path):
     if kind not in (".jsonl", ".csv"):
         raise FormatError(path, [(1, "Use a .jsonl or .csv file")])
     text = _read(path)
-    tasks, problems = (_jsonl if kind == ".jsonl" else _csv)(text)
+    tasks, problems = _json_rows(text, _task) if kind == ".jsonl" else _csv_rows(
+        text, ("id", "input", "expected"), ("group",), _csv_task)
     first = {}
     for task in tasks:
         if first.setdefault(task.id, task.line) != task.line:
@@ -335,8 +335,9 @@ def _task(check, data, line):
     return Task(data["id"].strip(), data["input"], data["grade"], data.get("group"), line)
 
 
-def _jsonl(text):
-    tasks, problems, header = [], [], False
+def _json_rows(text, build):
+    """Read JSON Lines. `build` turns one checked line into an item or None."""
+    items, problems, header = [], [], False
     # Split on \n only: other Unicode line breaks are allowed inside JSON text.
     for line, raw in enumerate(text.split("\n"), 1):
         if not raw.strip():
@@ -353,15 +354,16 @@ def _jsonl(text):
                     break
                 continue
             problems.append((line, f'The first line must be {{"schema": {SCHEMA}}}'))
-        task = _task(check, data, line) if not check.problems else None
+        item = build(check, data, line) if not check.problems else None
         problems += check.problems
-        if task:
-            tasks.append(task)
-    return tasks, problems
+        if item:
+            items.append(item)
+    return items, problems
 
 
-def _csv(text):
-    tasks, problems, columns, line = [], [], None, 1
+def _csv_rows(text, required, optional, build):
+    """Read CSV. `build` receives each row as a dict of text."""
+    items, problems, columns, line = [], [], None, 1
     rows = csv.reader(io.StringIO(text, newline=""), strict=True)
     try:
         for row in rows:
@@ -370,8 +372,8 @@ def _csv(text):
                 continue
             if columns is None:
                 columns = [cell.strip() for cell in row]
-                missing = [c for c in CSV_COLUMNS[:4] if c not in columns]
-                unknown = [c for c in columns if c not in CSV_COLUMNS]
+                missing = [c for c in ("schema", *required) if c not in columns]
+                unknown = [c for c in columns if c not in ("schema", *required, *optional)]
                 if missing:
                     problems.append((start, "Missing columns: " + ", ".join(missing)))
                 if unknown:
@@ -386,17 +388,95 @@ def _csv(text):
                                         "Put quotes around text that contains a comma"))
                 continue
             data, check = dict(zip(columns, row)), _Checker(start)
-            if data["schema"].strip() != str(SCHEMA):
+            if data.pop("schema").strip() != str(SCHEMA):
                 check.problems.append((start, f"schema must be {SCHEMA} on every row"))
-            task = _task(check, dict(id=data["id"], input=data["input"],
-                                     grade=dict(type="exact", expected=data["expected"]),
-                                     group=data.get("group", "").strip() or None), start)
+            item = build(check, data, start)
             problems += check.problems
-            if task:
-                tasks.append(task)
+            if item:
+                items.append(item)
     except csv.Error as exc:
         problems.append((line, f"Invalid CSV: {exc}"))
-    return tasks, problems
+    return items, problems
+
+
+def _csv_task(check, row, line):
+    return _task(check, dict(id=row["id"], input=row["input"],
+                             grade=dict(type="exact", expected=row["expected"]),
+                             group=row.get("group", "").strip() or None), line)
+
+
+@dataclass(frozen=True)
+class SavedReply:
+    id: str
+    model: str
+    attempt: int
+    text: str
+    input_tokens: int | None
+    output_tokens: int | None
+    truncated: bool
+    failed: bool
+    line: int
+
+
+def _reply(check, data, line):
+    if not check.fields(data, (), ("id", "model"), ("text", "attempt", "input_tokens",
+                                                    "output_tokens", "truncated", "failed")):
+        return None
+    for name in ("id", "model"):
+        check.text(data[name], (name,))
+    for name in ("truncated", "failed"):
+        if not isinstance(data.get(name, False), bool):
+            check.fail((name,), "must be true or false")
+    if "text" not in data and data.get("failed") is not True:
+        check.fail((), 'is missing "text". If the provider gave no reply, write "failed": true')
+    if not isinstance(data.get("text", ""), str):
+        check.fail(("text",), "must be text")
+    if data.get("failed") is True and data.get("text"):
+        check.fail(("failed",), "cannot be true when there is a reply")
+    check.whole(data.get("attempt", 1), ("attempt",), 1)
+    for name in ("input_tokens", "output_tokens"):
+        if data.get(name) is not None:
+            check.whole(data[name], (name,), 0)
+    if check.problems:
+        return None
+    return SavedReply(data["id"].strip(), data["model"].strip(), data.get("attempt", 1),
+                      data.get("text", ""), data.get("input_tokens"), data.get("output_tokens"),
+                      data.get("truncated", False), data.get("failed", False), line)
+
+
+def _csv_reply(check, row, line):
+    data = {k: row[k] for k in ("id", "model", "text")}
+    for name in ("input_tokens", "output_tokens"):
+        cell = row.get(name, "").strip()
+        if cell:
+            data[name] = int(cell) if re.fullmatch(r"[0-9]{1,12}", cell) else cell
+    return _reply(check, data, line)
+
+
+def load_replies(path, tasks, models):
+    """Read saved model replies. Every one must belong to a known task and model."""
+    kind = Path(path).suffix.lower()
+    if kind not in (".jsonl", ".csv"):
+        raise FormatError(path, [(1, "Use a .jsonl or .csv file")])
+    text = _read(path)
+    replies, problems = _json_rows(text, _reply) if kind == ".jsonl" else _csv_rows(
+        text, ("id", "model", "text"), ("input_tokens", "output_tokens"), _csv_reply)
+    ids, first = {t.id for t in tasks}, {}
+    for r in replies:
+        if r.id not in ids:
+            problems.append((r.line, f"id {_show(r.id)} is not in the task file"))
+        if r.model not in models:
+            problems.append((r.line, f"model {_show(r.model)} is not in the setup file. "
+                                     f"Known: {', '.join(models)}"))
+        key = (r.id, r.model, r.attempt)
+        if first.setdefault(key, r.line) != r.line:
+            problems.append((r.line, f"repeats the reply on line {first[key]}. Use \"attempt\" if "
+                                     "the model was asked more than once in one setup"))
+    if not replies and not problems:
+        problems.append((1, "The file has no replies"))
+    if problems:
+        raise FormatError(path, problems)
+    return {(r.id, r.model, r.attempt): r for r in replies}
 
 
 def load_setup(path):

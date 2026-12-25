@@ -8,6 +8,7 @@
 - `formats.py` loads and checks task and setup files and reports every problem with its line number. The formats are experimental.
 - `engine.py` runs a setup of one to four steps with built-in checks, then grades the replies. It makes no network calls: you supply the function that returns replies. Experimental.
 - `verdict.py` compares two setups on the same tasks and answers safe, not safe or not enough evidence, with a rough guide to how many tasks are needed. Experimental.
+- `check.py` gives that verdict in one command from replies you already have, reports each check's mistakes, and refuses to guess when replies are missing. `make_demo.py` writes synthetic sample projects. Experimental.
 
 ### Corrected
 
