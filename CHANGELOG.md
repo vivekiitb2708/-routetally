@@ -7,6 +7,7 @@
 - `scoring.py` counts reported passes and correct answers separately, and records right and wrong answers that the routing check accepted or rejected.
 - `formats.py` loads and checks task and setup files and reports every problem with its line number. The formats are experimental.
 - `engine.py` runs a setup of one to four steps with built-in checks, then grades the replies. It makes no network calls: you supply the function that returns replies. Experimental.
+- `verdict.py` compares two setups on the same tasks and answers safe, not safe or not enough evidence, with a rough guide to how many tasks are needed. Experimental.
 
 ### Corrected
 

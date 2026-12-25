@@ -77,6 +77,7 @@ A check cannot contain `expected`. In production it would not know the right ans
 ```python
 from engine import Reply, run, summarize
 from formats import load_setup, load_tasks
+from verdict import decide, explain
 
 file = load_setup("examples/setup.json")
 tasks = load_tasks("examples/tasks.jsonl")
@@ -86,8 +87,10 @@ def call(request):
     text, tokens_in, tokens_out = ask_my_model(request.model, request.input)
     return Reply(text, tokens_in, tokens_out)
 
-report = summarize(run(file, file.candidate, tasks, call))
-print(report)
+current = run(file, file.current, tasks, call)
+candidate = run(file, file.candidate, tasks, call)
+report = summarize(candidate)
+print(explain(decide(file, tasks, current, candidate), file))
 ```
 
 **If your function calls a paid model, you pay for it.** There is no spending limit, saving or resume yet, so return stored replies where you can. The function receives the task `id`, so do not put the right answer in it.
@@ -97,7 +100,7 @@ print(report)
 - Leave token counts out if you do not know them. The cost is then unknown, and no cost per correct answer is shown.
 - To compare two setups fairly, return the same stored reply when both ask the same model about the same task.
 
-The report has no verdict yet. A difference on a small number of tasks may be chance.
+`summarize` returns these totals. They carry no verdict, and a small difference may be chance.
 
 | Result | Meaning |
 |---|---|
@@ -106,3 +109,25 @@ The report has no verdict yet. A difference on a small number of tasks may be ch
 | `wrong_delivered` | Tasks where the user would receive a wrong answer |
 | `no_answer` | Tasks where the user would receive nothing |
 | `wrong_accepted`, `right_accepted`, `right_rejected`, `wrong_rejected` | Each reply, by whether it was right and what the check decided |
+
+## Read the verdict
+
+`python verdict.py` shows the rule on synthetic counts. There are three verdicts:
+
+- **Safe:** the low end of the pass-rate range reaches `bar`, and the low end of the difference is above minus `margin`.
+- **Not safe:** the high end of the pass-rate range is below `bar`, or the high end of the difference is below minus `margin`.
+- **Not enough evidence:** anything else.
+
+The limits apply to the ranges, not to the averages. With the default settings, fewer than 125 different tasks are never called safe, whatever the result.
+
+**What it does not say.** Safe means only that these tasks, models and settings met your two limits. It says nothing about tasks unlike yours or about a model that changes later. Tasks should be a fair sample of your real traffic.
+
+**How often it is wrong.** In our calculations, a setup sitting exactly on one of the two limits was called safe up to about 2.7% of the time, and one sitting exactly on both was called not safe up to about 5% of the time. Setups further from the limits are misjudged less often.
+
+**How many more tasks.** The estimate aims for about an 80% chance of a safe verdict if the rates seen so far are true. They may not be, especially after a small test, so treat it as a rough guide. With `looks` at 1, do not add tasks to an old result: run a new test with fresh tasks. Adding tasks until the answer is yes makes a false safe much more likely. With `looks` at 2 you may add tasks once, and both looks use a stricter range.
+
+**Outages and repeats.** A task left without an answer by an outage is left out of the figures. The verdict is tested both ways, as if the outage had hidden a right answer and a wrong one, so an outage can only lead to "not enough evidence". A task that repeats an earlier input is not counted as new evidence.
+
+**Cost is separate.** The verdict is about quality. A setup can be "safe, no saving".
+
+The ranges are the Wilson interval for a pass rate and [Tango's score interval](https://www.site.uottawa.ca/~nat/Courses/csi5388/Tango.paired.pdf) for paired results.
