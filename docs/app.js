@@ -1,4 +1,6 @@
 'use strict'
+// DEPRECATED: replay() copies the Python router for the static page. It will be
+// removed in the next major version. Add new features to the Python version only.
 const byId = id => document.getElementById(id)
 const examples = results.adaptive.tasks
 let mode = 'static'
@@ -77,7 +79,7 @@ async function init() {
   byId('example').onchange = syncExample
   syncExample()
   byId('form').onsubmit = run
-  render(replay(8, 'adaptive', 3500))
+  render(replay(8, 'cascade', 3500))
   if (location.hostname !== '127.0.0.1') return
   try {
     const info = await (await fetch('/v1/info')).json()

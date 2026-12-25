@@ -7,7 +7,7 @@ Run `python service.py` with Python 3.10 or newer. Visit [the playground](http:/
 ```sh
 curl http://127.0.0.1:8000/v1/route \
   -H 'Content-Type: application/json' \
-  -d '{"mode":"demo","prompt":"Count distinct letters in banana","policy":"adaptive","budget":3500}'
+  -d '{"mode":"demo","prompt":"Count distinct letters in banana","policy":"cascade","budget":3500}'
 ```
 
 The first model returns 6. The reference answer is 3, so the validator rejects the first response. Premium returns 3. With a budget of 3000 the second call is skipped.
@@ -19,7 +19,7 @@ The first model returns 6. The reference answer is 3, so the validator rejects t
 
 Send JSON up to 32 KiB to the numeric loopback address. The required mode must match the server. Prompt length is 1–4000 characters. Demo prompts must match the dataset. The server supplies the demo reference answer. Live mode requires an expected string of 1–1000 characters. Matching trims outer whitespace and preserves case. The reference is never appended to the provider request.
 
-Optional policy values are adaptive (default), economy, premium and cascade. Budget is a nonnegative integer in nominal microdollars, default 3500. Each attempted call uses a fixed fee even on error. A blocked call is free. **The budget cannot limit the provider bill.**
+Optional policy values are economy, premium, cascade and adaptive. Adaptive is experimental and not recommended. It is still the default for compatibility, so set the policy explicitly. Budget is a nonnegative integer in nominal microdollars, default 3500. Each attempted call uses a fixed fee even on error. A blocked call is free. **The budget cannot limit the provider bill.** The reference answer decides whether to retry, so fallback results assume a perfect check.
 
 HTTP 200 includes unsuccessful evaluations. Check `passed`, `answer` (null on failure), `nominal_micro_usd`, `trace` and `attempts`. Trace entries end in pass, reject, unavailable or budget. Elapsed milliseconds are measured per attempt. Demo latency measures local code only. Token counts are null when unavailable. HTTP 400 indicates invalid input, 403 a host or origin mismatch, 404 an unknown path, 413 invalid body size and 415 unsupported content type.
 

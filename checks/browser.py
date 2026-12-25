@@ -8,13 +8,18 @@ with sync_playwright() as p:
         page = browser.new_page(viewport=dict(width=width, height=900))
         page.goto(url)
         assert page.evaluate("document.documentElement.scrollWidth") <= width
+        hero = page.inner_text(".hero aside")
+        assert all(s in hero for s in ("SYNTHETIC", "18 reported", "11 correct"))
+        assert page.input_value("#policy") == "cascade"
         page.select_option("#limit", "500")
         page.click("#run")
         assert "Over budget" in page.inner_text("#steps")
         page.click("nav a:first-child")
         assert page.inner_text("#winner") == "Cascade"
+        assert "Best case, not a recommendation" in page.inner_text("main")
+        assert "Adaptive (experimental)" in page.inner_text("#bars")
         assert page.evaluate("document.documentElement.scrollWidth") <= width
-        page.locator("button").last.click()
+        page.locator("button", has_text="Cascade").click()
         page.select_option("select", label="Retries")
         assert page.locator("tbody tr").count() == 8
         page.fill("input", "100")

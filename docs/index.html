@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RouteTally · LLM routing playground</title>
-<meta name="description" content="Trace LLM routing decisions, compare retries and benchmark cost per successful task.">
+<meta name="description" content="See what a fallback setup really delivers: reported passes, correct answers and the cost of each attempt.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,22 +11,22 @@
 <nav><a href="lab.html">Benchmark</a><a href="https://github.com/vivekiitb2708/-routetally">GitHub ↗</a></nav></header>
 <main>
 <section class="hero"><div><small>LLM ROUTING &nbsp; / &nbsp; V0.3</small>
-<h1>What did the right<br> answer <em>cost?</em></h1>
-<p>Follow every attempt, from the first model call to the final quality check. See when a retry pays off.</p></div>
-<aside><small>18 SCRIPTED TASKS</small><strong>17 / 18</strong>passed with Cascade and Premium
-<hr><b>$1.94 vs $3.18</b> per 1,000 passes<br>Illustrative fees · <a href="lab.html">See the comparison →</a></aside></section>
+<h1>It says it passed.<br> Was it <em>right?</em></h1>
+<p>A fallback setup is only as good as the check that triggers the retry. Follow every attempt and see what each one costs.</p></div>
+<aside><small>SYNTHETIC · 18 SCRIPTED TASKS</small><strong>18 reported</strong>passes when the check accepts everything
+<hr><strong>11 correct</strong>7 wrong answers slipped through<br><a href="https://github.com/vivekiitb2708/-routetally#readme">How this was counted ↗</a></aside></section>
 <section class="panel"><div class="heading"><h2>Routing playground</h2><span id="mode">Offline replay</span></div>
 <div class="grid"><form id="form">
 <label for="example">Sample task</label><select id="example"></select>
 <div id="custom" hidden><label for="prompt">Prompt sent to providers</label><textarea id="prompt" maxlength="4000"></textarea><label for="expected">Expected answer</label><input id="expected" maxlength="1000"></div>
-<label for="policy">Routing policy</label><select id="policy"><option value="adaptive">Adaptive · score complexity</option><option value="cascade">Cascade · try Economy first</option><option value="economy">Economy only</option><option value="premium">Premium only</option></select>
+<label for="policy">Routing policy</label><select id="policy"><option value="cascade">Cascade · try Economy first</option><option value="economy">Economy only</option><option value="premium">Premium only</option><option value="adaptive">Adaptive · experimental</option></select>
 <label for="limit">Nominal budget per task</label>
 <select id="limit"><option value="3500">$0.0035 · both attempts</option><option value="3000">$0.0030 · Premium fee</option><option value="500">$0.0005 · Economy fee</option></select>
 <button id="run">Run replay →</button>
 </form>
 <div class="trace" aria-live="polite"><small>DECISION TRACE</small><h3 id="status">Choose a task</h3>
 <div id="steps"></div><div id="summary"></div></div></div>
-<p id="note">Scripted answers and simulated fees. Change the budget to see which attempts are blocked.</p></section>
+<p id="note">Scripted answers and simulated fees. The check here is the answer key, so retries look better than they would in production. Change the budget to see which attempts are blocked.</p></section>
 <section class="bottom"><div><h2>Evaluate your own workload</h2><p>Run the local API to test labelled prompts, inspect token counts and record latency. Live calls require your own provider accounts. <a href="sample.html">View a sample cost report →</a></p></div>
 <a class="cta" href="https://github.com/vivekiitb2708/-routetally/blob/main/API.md">Integration guide ↗</a></section>
 </main><footer>RouteTally &nbsp; / &nbsp; Apache 2.0 &nbsp; · &nbsp; <a href="https://github.com/vivekiitb2708/-routetally/issues/new?title=Routing%20pilot%20inquiry">Discuss a pilot on GitHub ↗</a> · Public issues only. Keep customer data private.</footer>
