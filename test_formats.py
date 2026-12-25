@@ -3,6 +3,7 @@ import copy
 import io
 import json
 import random
+import re
 import tempfile
 import unittest
 from decimal import Decimal
@@ -152,6 +153,14 @@ class FormatTests(unittest.TestCase):
         self.assertProblem(found, 4, "grade.expected must be text")
         self.assertProblem(self.problems(load_tasks, "t.csv", "id,answer\n"), 1, "Missing columns")
 
+    def test_line_numbers_with_any_line_ending(self):
+        rows = ["schema,id,input,expected", "1,a,x,y", "1,b,x", "1,c,x,y"]
+        for ending in ("\n", "\r\n", "\r"):
+            found = self.problems(load_tasks, "t.csv", ending.join(rows))
+            self.assertEqual([n for n, _ in found], [3])
+        found = self.problems(load_tasks, "t.jsonl", self.tasks(TASK, {"id": "b"}).replace("\n", "\r\n"))
+        self.assertEqual({n for n, _ in found}, {3})
+
     def test_unreadable_files(self):
         for name, content, text in (("t.jsonl", b"", "empty"), ("t.jsonl", b"\n\xff", "UTF-8"),
                                     ("t.txt", b"x", ".jsonl or .csv"),
@@ -180,9 +189,10 @@ class FormatTests(unittest.TestCase):
                 "{}", "[]", "\n", "\\", "\ud800".encode("utf8", "surrogatepass")]
         for name, load in (("tasks.jsonl", load_tasks), ("tasks.csv", load_tasks),
                            ("setup.json", load_setup)):
-            original = (EXAMPLES / name).read_bytes()
-            for _ in range(400):
-                data = bytearray(original)
+            text = (EXAMPLES / name).read_text(encoding="utf8")
+            for i in range(400):
+                # Windows and Linux end lines differently, so try both everywhere.
+                data = bytearray(text.replace("\n", "\r\n" if i % 2 else "\n").encode("utf8"))
                 for _ in range(rng.randint(1, 3)):
                     i = rng.randrange(len(data))
                     piece = rng.choice(junk)
@@ -191,7 +201,8 @@ class FormatTests(unittest.TestCase):
                     load(self.write(name, bytes(data)))
                 except FormatError as exc:
                     self.assertTrue(exc.problems)
-                    self.assertLessEqual(max(n for n, _ in exc.problems), data.count(b"\n") + 1)
+                    lines = len(re.split(rb"\r\n|\r|\n", data))
+                    self.assertLessEqual(max(n for n, _ in exc.problems), lines)
 
 
 if __name__ == "__main__":
