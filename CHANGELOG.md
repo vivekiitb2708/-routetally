@@ -5,6 +5,7 @@
 ### Added
 
 - `scoring.py` counts reported passes and correct answers separately, and records right and wrong answers that the routing check accepted or rejected.
+- `formats.py` loads and checks task and setup files and reports every problem with its line number. The formats are experimental, and this version cannot run them yet.
 
 ### Corrected
 

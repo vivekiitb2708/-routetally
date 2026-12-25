@@ -1,0 +1,4 @@
+{"schema": 1}
+{"id": "t-001", "input": "Classify as billing, shipping or other: I was charged twice", "grade": {"type": "label", "expected": "billing"}, "group": "billing"}
+{"id": "t-002", "input": "Classify as billing, shipping or other: My parcel never arrived", "grade": {"type": "label", "expected": "shipping"}, "group": "shipping"}
+{"id": "t-003", "input": "Classify as billing, shipping or other: Do you have a shop in Pune?", "grade": {"type": "label", "expected": "other"}, "group": "other"}

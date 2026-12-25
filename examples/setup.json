@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "bar": 0.90,
+  "margin": 0.03,
+  "looks": 1,
+  "monthly_tasks": 200000,
+  "current": "strong-only",
+  "candidate": "cheap-then-strong",
+  "models": {
+    "cheap": {
+      "base_url": "http://127.0.0.1:11434/v1",
+      "model": "PLACEHOLDER-SMALL",
+      "usd_per_million": {"input": "0.10", "output": "0.40"}
+    },
+    "strong": {
+      "base_url": "https://api.example.com/v1",
+      "model": "PLACEHOLDER-LARGE",
+      "api_key_env": "STRONG_API_KEY",
+      "usd_per_million": {"input": "2.00", "output": "8.00"},
+      "max_output_tokens": 1024
+    }
+  },
+  "setups": {
+    "strong-only": {"steps": [{"model": "strong"}]},
+    "cheap-then-strong": {
+      "steps": [
+        {
+          "model": "cheap",
+          "check": {"type": "label_set", "values": ["billing", "shipping", "other"]},
+          "on_reject": "next",
+          "on_error": "next"
+        },
+        {"model": "strong"}
+      ],
+      "on_exhausted": "no_answer"
+    }
+  }
+}
