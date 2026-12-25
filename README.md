@@ -16,7 +16,7 @@ The weak check looks better on passes and cheaper per correct answer, yet it let
 
 **Synthetic example:** scripted answers and illustrative fees, not measurements of real models. Reproduce it with `python scoring.py`.
 
-**Status:** an early prototype. The replay and experiments run the 18 bundled tasks only. You can write and check files of your own tasks and setups ([experimental format guide](FORMATS.md)), but running them is not available yet.
+**Status:** an early prototype. The replay and experiments run the 18 bundled tasks only. You can write and check files of your own tasks and setups ([experimental format guide](FORMATS.md)), and run them from Python with your own function. A command that runs them is not available yet.
 
 [API guide](API.md) · [Budget report](sweep.csv) · [Routing engine](routetally.py) · [Replay cases](cases.csv) · [Dashboard source](docs/index.html) · [Test runs](../../actions) · [File formats](FORMATS.md) · [Changelog](CHANGELOG.md)
 
